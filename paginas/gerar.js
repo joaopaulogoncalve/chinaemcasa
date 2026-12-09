@@ -74,11 +74,13 @@ const paginas = [
     slug: "privacidade", titulo: "Privacidade e links de afiliado", desc: "Política de privacidade e aviso de links de afiliado do China em Casa.",
     corpo: `
 <h1>Privacidade e links de afiliado</h1>
-<p class="lead">Atualizado em 26/10/2026.</p>
+<p class="lead">Atualizado em 09/12/2026.</p>
 <h2>Links de afiliado (#publi)</h2>
 <p>O China em Casa participa do programa de afiliados do <b>Mercado Livre</b>. Os botões "Ver no Mercado Livre" são links de afiliado: quando você compra por eles, podemos receber uma comissão. <b>O preço pra você é o mesmo.</b> Isso não muda a nossa escolha: só indicamos o que achamos que vale a pena.</p>
+<h2>Anúncios (Google AdSense)</h2>
+<p>Os artigos do blog podem exibir anúncios do <b>Google AdSense</b>. O Google e seus parceiros usam cookies (inclusive o cookie DoubleClick) pra mostrar anúncios com base nas suas visitas a este e a outros sites. Você pode desativar os anúncios personalizados em <a href="https://adssettings.google.com" rel="nofollow">Configurações de anúncios do Google</a> ou em <a href="https://www.aboutads.info" rel="nofollow">aboutads.info</a>. Saiba mais em <a href="https://policies.google.com/technologies/ads" rel="nofollow">como o Google usa cookies em anúncios</a>.</p>
 <h2>Que dados este site coleta</h2>
-<p>Este site <b>não tem cadastro, não pede seus dados e não tem formulário</b>. Não usamos cookies próprios de rastreamento nem anúncios.</p>
+<p>Este site <b>não tem cadastro, não pede seus dados e não tem formulário</b>. Não usamos cookies próprios de rastreamento; os únicos cookies de terceiros são os dos anúncios do Google, descritos acima.</p>
 <ul>
   <li>O site é hospedado no <b>GitHub Pages</b>, que pode registrar dados técnicos de acesso (como endereço IP) pra segurança. Veja a política de privacidade do GitHub.</li>
   <li>As fontes de texto vêm do <b>Google Fonts</b>.</li>
@@ -87,7 +89,7 @@ const paginas = [
 <h2>Preços e disponibilidade</h2>
 <p>Preço, estoque, frete e prazo são da loja e mudam a qualquer momento. Sempre confira no anúncio antes de comprar. Imagens dos produtos no site são ilustrativas.</p>
 <h2>Seus direitos (LGPD)</h2>
-<p>Como não coletamos dados pessoais pelo site, não guardamos informações suas. Se tiver qualquer dúvida, fale com a gente pela página de <a href="../contato/">contato</a>.</p>`
+<p>Não coletamos dados pessoais pelo site nem guardamos informações suas; os cookies de anúncios são do Google e você pode recusar os personalizados nos links acima. Se tiver qualquer dúvida, fale com a gente pela página de <a href="../contato/">contato</a>.</p>`
   }
 ];
 
