@@ -77,6 +77,33 @@ for (const v of fila.slice(0, POR_VEZ)) {
     await page.close();
   }
 }
+// 10/12: CARROSSEL do Instagram. Abre /carrossel/slide?id=<id>&n=<k> (1080x1350), tira foto JPEG de cada slide,
+// sobe no B2 e grava imagens[] + status "agendado" no doc da coleção insta (o robô do Instagram publica na hora).
+const carrosseis = await (await fetch(`${BASE}/api/carrossel/fila`, { headers: H })).json().catch(() => []);
+console.log(`carrosséis: ${Array.isArray(carrosseis) ? carrosseis.length : 0} na fila`);
+for (const c of Array.isArray(carrosseis) ? carrosseis.slice(0, 2) : []) {
+  const page = await ctx.newPage();
+  try {
+    await page.setViewportSize({ width: 1080, height: 1350 });
+    const imagens = [];
+    for (let n = 0; n < c.slides; n++) {
+      await page.goto(`${BASE}/carrossel/slide?id=${encodeURIComponent(c.id)}&n=${n}`, { waitUntil: "networkidle" });
+      const faltando = await page.evaluate(() => [...document.images].filter(i => !i.complete || !i.naturalWidth).length);
+      if (faltando) throw new Error(`slide ${n}: ${faltando} foto(s) não carregaram`);
+      const jpg = await page.screenshot({ type: "jpeg", quality: 90 });
+      const up = await (await fetch(`${BASE}/api/foto`, { method: "POST", headers: { ...H, "content-type": "image/jpeg" }, body: jpg })).json();
+      if (!up.url) throw new Error("upload: " + JSON.stringify(up));
+      imagens.push(up.url);
+    }
+    await fetch(`${BASE}/api/db/insta/${c.id}`, { method: "POST", headers: { ...H, "content-type": "application/json" }, body: JSON.stringify({ imagens, status: "agendado", erro: "" }) });
+    console.log(`${c.id}: ✅ ${imagens.length} slides`);
+  } catch (e) {
+    console.error(`${c.id}: erro`, e.message);
+    await fetch(`${BASE}/api/db/insta/${c.id}`, { method: "POST", headers: { ...H, "content-type": "application/json" }, body: JSON.stringify({ status: "erro", erro: "montar: " + String(e.message).slice(0, 280) }) });
+  } finally {
+    await page.close();
+  }
+}
 // 16/11: VÍDEOS LONGOS (deitados, YouTube). Abre /longo?l=<id>&baixar=1 (o Short toca em tempo real e é gravado),
 // sobe o MP4 e chama /api/longo/<id>/pronto: o Worker monta a descrição com capítulos e agenda no YouTube.
 const longos = await (await fetch(`${BASE}/api/longos/fila`, { headers: H })).json().catch(() => []);
