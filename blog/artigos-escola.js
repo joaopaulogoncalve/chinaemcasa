@@ -12,7 +12,7 @@ module.exports = [
   capa: "esc-unicornio.jpg",
   intro: [
    "Janeiro chega e a lista da escola vem junto. Antes de sair comprando tudo, vale gastar <strong>10 minutos em casa</strong>: metade da lista pode estar na mochila do ano passado.",
-   "Aqui tem uma lista básica por idade, o que a escola <strong>não pode</strong> pedir e os itens que a gente achou com boa nota no Mercado Livre."
+   "Se preferir, abra a [[lista-de-material-para-imprimir|lista para marcar e imprimir]]. Aqui tem uma lista básica por idade, o que a escola <strong>não pode</strong> pedir e os itens que a gente achou com boa nota no Mercado Livre."
   ],
   resumo: [
    "📝 <strong>Primeiro:</strong> veja o que sobrou do ano passado e risque da lista.",

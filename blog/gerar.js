@@ -10,7 +10,8 @@ const fs = require("fs"), path = require("path");
 const BASE = "https://chinaemcasa.com.br";
 // 15/11: artigo com `publicar: "AAAA-MM-DD"` só entra no dia (horário de Brasília). O GitHub Actions roda isto todo dia às 6h.
 const HOJE = process.env.HOJE || new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
-const artigos = require("./artigos-escola.js").concat(require("./artigos-escola2.js"), require("./artigos-datas.js"), require("./artigos-janeiro.js"), require("./artigos-dezembro.js"),require("./artigos-agendados.js"), require("./artigos.js")).filter(a => !a.publicar || a.publicar <= HOJE)
+const todos = require("./artigos-escola.js").concat(require("./artigos-escola2.js"), require("./artigos-datas.js"), require("./artigos-janeiro.js"), require("./artigos-dezembro.js"),require("./artigos-agendados.js"), require("./artigos.js"));
+const artigos = todos.filter(a => !a.publicar || a.publicar <= HOJE)
   .filter((a, i, todos) => todos.findIndex(x => x.slug === a.slug) === i)
   .sort((a, b) => (b.publicar || "").localeCompare(a.publicar || "")); // 28/12: o mais novo sempre em cima
 // 28/12: topo e título do blog falam de escola/férias só até o fim de fevereiro; depois ficam neutros (o ano todo)
@@ -18,7 +19,8 @@ const ESCOLA = HOJE < "2027-03-01" || HOJE.slice(5) >= "12-26";
 // 28/12: seções extras (mais-texto.js), links entre artigos ([[slug|texto]]) e "Leia também" por assunto
 const MAIS = { ...require("./mais-texto.js"), ...require("./mais-texto-datas.js") };
 for (const a of artigos) if (MAIS[a.slug]) a.secoes = [...a.secoes, ...MAIS[a.slug].secoes];
-const noAr = new Set(artigos.map(a => a.slug));
+const { inicio, lista, SLUG_LISTA } = require("./inicio.js");
+const noAr = new Set([...artigos.map(a => a.slug), SLUG_LISTA]);
 const ligar = h => h.replace(/\[\[([a-z0-9-]+)\|([^\]]+)\]\]/g, (_, slug, txt) => noAr.has(slug) ? `<a href="../${slug}/">${txt}</a>` : txt);
 const COMUNS = new Set("como para qual com que presente presentes barato barata natal casa melhor comprar mais".split(" "));
 const palavras = a => a.slug.split("-").filter(w => w.length > 3 && !COMUNS.has(w));
@@ -36,7 +38,7 @@ const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").re
 const semTags = s => String(s).replace(/<[^>]+>/g, "");
 const ancora = s => semTags(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const meli = l => (String(l || "").match(/meli\.la\/([A-Za-z0-9]+)/) || [])[1] || "";
-const css = fs.readFileSync(path.join(__dirname, "estilo.css"), "utf8") + fs.readFileSync(path.join(__dirname, "estilo-v2.css"), "utf8") + fs.readFileSync(path.join(__dirname, "estilo-v3.css"), "utf8");
+const css = fs.readFileSync(path.join(__dirname, "estilo.css"), "utf8") + fs.readFileSync(path.join(__dirname, "estilo-v2.css"), "utf8") + fs.readFileSync(path.join(__dirname, "estilo-v3.css"), "utf8") + fs.readFileSync(path.join(__dirname, "estilo-folhinha.css"), "utf8");
 
 const CATS = { escola: "🎒 Volta às aulas", ferias: "🏖️ Férias", presentes: "🎁 Presentes", criancas: "🧸 Crianças", decoracao: "🎄 Decoração", ofertas: "🏷️ Ofertas e cupons", dicas: "💡 Dicas" };
 const catDe = a => a.cat || (/black|cupom|11-11/.test(a.slug) ? "ofertas" : /crianca|menino|menina/.test(a.slug) ? "criancas" : /arvore|decora|enfeite|luz/.test(a.slug) ? "decoracao" : /codigo|como-/.test(a.slug) ? "dicas" : "presentes");
@@ -52,9 +54,9 @@ const cabeca = (titulo, descricao, canonico, extra = "") => `<!doctype html>
 <meta name="description" content="${esc(descricao)}">
 <link rel="canonical" href="${canonico}">
 <link rel="icon" href="/icone.jpg">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#17386b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@600;700&family=Nunito+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>${css}</style>${extra}
 </head><body>`;
 const topo = raiz => `<div class="faixa-top">${ESCOLA ? "🎒 <b>Volta às aulas e férias</b>: achadinhos escolhidos a dedo" : "🎁 <b>Achadinhos</b> escolhidos a dedo"} · <b>#publi</b> links de afiliado do Mercado Livre</div>
@@ -201,32 +203,12 @@ for (const a of artigos) {
   fs.writeFileSync(path.join(dir, "index.html"), ligar(pagina(a)));
 }
 
-// Índice do blog: busca + filtros por assunto + destaque + grade
-const [primeiro, ...outros] = visiveis;
-const catsUsadas = [...new Set(visiveis.map(catDe))];
-fs.writeFileSync(path.join(__dirname, "index.html"), `${cabeca("Blog China em Casa Achadinhos: guias de compra, presentes e datas do ano", "Guias de compra: material escolar, praia, casa e presentes baratos no Mercado Livre, com comparativos e dicas.", `${BASE}/blog/`)}
-${topo("../")}
-<section class="hero-blog"><div class="wrap"><span class="chip">🎒 GUIAS DE COMPRA</span><h1>${ESCOLA ? "Volta às aulas e férias que cabem no bolso" : "Guias pra comprar bem e gastar menos"}</h1><p>Listas e guias com o que vale a pena, o preço do dia e o link direto pro Mercado Livre.</p>
-<input id="q" class="busca-blog" type="search" placeholder="Procurar: mochila, praia, fone…" aria-label="Procurar no blog">
-<div class="filtros"><button class="on" data-f="">Todos</button>${catsUsadas.map(c => `<button data-f="${c}">${CATS[c]}</button>`).join("")}</div></div></section>
-<main class="wrap">
-<a class="destaque" href="${primeiro.slug}/" data-cat="${catDe(primeiro)}" data-txt="${esc((primeiro.h1 || primeiro.titulo) + " " + primeiro.descricao).toLowerCase()}"><div class="d-img"><img src="${im(primeiro.capa, "../")}" alt=""><span class="cat">${CATS[catDe(primeiro)]}</span></div><div class="d-txt"><span class="tag">✨ Novo</span><h2>${esc(primeiro.h1 || primeiro.titulo)}</h2><p>${esc(primeiro.descricao)}</p><span class="info">${produtosDe(primeiro).length ? `🛍️ ${produtosDe(primeiro).length} produtos · ` : ""}⏱️ ${minutos(primeiro)} min</span><span class="ler">Ler o guia →</span></div></a>
-<div class="grade" id="grade">${outros.map(x => cardArtigo(x, "../")).join("")}</div>
-<p class="vazio" id="vazio" hidden>Nada encontrado. Tenta outra palavra 🙂</p>
-<div class="chamada"><h2>Achadinhos novos todo dia</h2><p>Veja a vitrine completa com os preços do dia.</p><a class="btn" href="../">Ver as ofertas</a></div>
-</main>
-<script>
-(function(){
-  var q=document.getElementById("q"),f="",itens=[].slice.call(document.querySelectorAll("[data-txt]"));
-  var tira=function(s){return s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase()};
-  function filtra(){var t=tira(q.value.trim()),n=0;itens.forEach(function(e){var ok=(!f||e.dataset.cat===f)&&(!t||tira(e.dataset.txt).indexOf(t)>=0);e.hidden=!ok;if(ok)n++});document.getElementById("vazio").hidden=n>0;}
-  q.addEventListener("input",filtra);
-  document.querySelectorAll(".filtros button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".filtros button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");f=b.dataset.f;filtra();}});
-})();
-</script>
-${rodape("../")}`);
+// Página inicial do blog e a lista pra marcar e imprimir (28/12: inicio.js)
+fs.writeFileSync(path.join(__dirname, "index.html"), inicio({ cabeca, topo, rodape, visiveis, todos, cardArtigo, catDe, CATS, HOJE, BASE }));
+fs.mkdirSync(path.join(__dirname, SLUG_LISTA), { recursive: true });
+fs.writeFileSync(path.join(__dirname, SLUG_LISTA, "index.html"), lista({ cabeca, topo, rodape, VIVO, BASE, esc }));
 
 // Sitemap
-const urls = [["/"], ["/blog/", visiveis.map(mudou).sort().pop()], ["/sobre/"], ["/contato/"], ["/privacidade/"], ["/entregas/"], ...visiveis.map(a => [`/blog/${a.slug}/`, mudou(a)])];
+const urls = [["/"], ["/blog/", visiveis.map(mudou).sort().pop()], ["/sobre/"], ["/contato/"], ["/privacidade/"], ["/entregas/"], [`/blog/${SLUG_LISTA}/`, "2026-12-28"], ...visiveis.map(a => [`/blog/${a.slug}/`, mudou(a)])];
 fs.writeFileSync(path.join(__dirname, "..", "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${BASE}${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
 console.log("ok", artigos.length, "artigos,", visiveis.length, "na lista");
