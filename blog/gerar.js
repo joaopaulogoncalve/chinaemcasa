@@ -16,7 +16,7 @@ const artigos = require("./artigos-escola.js").concat(require("./artigos-escola2
 // 28/12: topo e título do blog falam de escola/férias só até o fim de fevereiro; depois ficam neutros (o ano todo)
 const ESCOLA = HOJE < "2027-03-01" || HOJE.slice(5) >= "12-26";
 // 28/12: seções extras (mais-texto.js), links entre artigos ([[slug|texto]]) e "Leia também" por assunto
-const MAIS = require("./mais-texto.js");
+const MAIS = { ...require("./mais-texto.js"), ...require("./mais-texto-datas.js") };
 for (const a of artigos) if (MAIS[a.slug]) a.secoes = [...a.secoes, ...MAIS[a.slug].secoes];
 const noAr = new Set(artigos.map(a => a.slug));
 const ligar = h => h.replace(/\[\[([a-z0-9-]+)\|([^\]]+)\]\]/g, (_, slug, txt) => noAr.has(slug) ? `<a href="../${slug}/">${txt}</a>` : txt);
