@@ -15,6 +15,21 @@ const artigos = require("./artigos-escola.js").concat(require("./artigos-escola2
   .sort((a, b) => (b.publicar || "").localeCompare(a.publicar || "")); // 28/12: o mais novo sempre em cima
 // 28/12: topo e título do blog falam de escola/férias só até o fim de fevereiro; depois ficam neutros (o ano todo)
 const ESCOLA = HOJE < "2027-03-01" || HOJE.slice(5) >= "12-26";
+// 28/12: seções extras (mais-texto.js), links entre artigos ([[slug|texto]]) e "Leia também" por assunto
+const MAIS = require("./mais-texto.js");
+for (const a of artigos) if (MAIS[a.slug]) a.secoes = [...a.secoes, ...MAIS[a.slug].secoes];
+const noAr = new Set(artigos.map(a => a.slug));
+const ligar = h => h.replace(/\[\[([a-z0-9-]+)\|([^\]]+)\]\]/g, (_, slug, txt) => noAr.has(slug) ? `<a href="../${slug}/">${txt}</a>` : txt);
+const COMUNS = new Set("como para qual com que presente presentes barato barata natal casa melhor comprar mais".split(" "));
+const palavras = a => a.slug.split("-").filter(w => w.length > 3 && !COMUNS.has(w));
+const deNatal = a => /natal|amigo-secreto|black-friday/.test(a.slug);
+function relacionados(a, lista) {
+  const links = new Set(produtosDe(a).map(p => p.link)), pa = palavras(a), citados = JSON.stringify(a.secoes);
+  const nota = x => (catDe(x) === catDe(a) ? 3 : 0) + (citados.includes("[[" + x.slug + "|") ? 3 : 0) + palavras(x).filter(w => pa.includes(w)).length * 2 + Math.min(3, produtosDe(x).filter(p => p.link && links.has(p.link)).length) + (deNatal(x) === deNatal(a) ? 0 : -4);
+  return lista.filter(x => x.slug !== a.slug).map((x, i) => [x, nota(x), i]).sort((p, q) => q[1] - p[1] || p[2] - q[2]).slice(0, 3).map(p => p[0]);
+}
+// data real da última mudança do texto (vai no sitemap): mod > publicar > data de criação dos primeiros artigos
+const mudou = a => a.mod || a.publicar || (/outubro/.test(a.atualizado) ? "2026-10-25" : "2026-11-06");
 // foto pode ser do site (img/) ou link completo (fotos do admin no B2)
 const im = (f, raiz) => /^https?:/.test(f || "") ? f : raiz + "img/" + f;
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -168,7 +183,7 @@ ${a.secoes.map(s => `<h2 id="${ancora(s.h2)}">${esc(s.h2)}</h2>${s.img ? `<img c
 <nav class="indice"><b>Neste guia</b>${h2s.map(t => `<a href="#${ancora(t)}">${esc(semTags(t))}</a>`).join("")}</nav>
 
 </aside></div>
-<h2 class="tit-leia">Leia também</h2><div class="grade leia">${visiveis.filter(x => x.slug !== a.slug).slice(0, 3).map(x => cardArtigo(x, "../../")).join("")}</div>
+<h2 class="tit-leia">Leia também</h2><div class="grade leia">${relacionados(a, visiveis).map(x => cardArtigo(x, "../../")).join("")}</div>
 </main>
 ${np >= 3 ? `<a class="compra-fixa" href="#escolhas">🛒 Ver as escolhas <span>${np} produtos</span></a>` : ""}
 ${VIVO}
@@ -183,7 +198,7 @@ const visiveis = artigos.filter(a => !(foraDeEpoca && /natal|amigo-secreto|black
 for (const a of artigos) {
   const dir = path.join(__dirname, a.slug);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, "index.html"), pagina(a));
+  fs.writeFileSync(path.join(dir, "index.html"), ligar(pagina(a)));
 }
 
 // Índice do blog: busca + filtros por assunto + destaque + grade
@@ -212,6 +227,6 @@ ${topo("../")}
 ${rodape("../")}`);
 
 // Sitemap
-const urls = [`${BASE}/`, `${BASE}/blog/`, `${BASE}/sobre/`, `${BASE}/contato/`, `${BASE}/privacidade/`, `${BASE}/entregas/`, ...visiveis.map(a => `${BASE}/blog/${a.slug}/`)];
-fs.writeFileSync(path.join(__dirname, "..", "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${HOJE}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+const urls = [["/"], ["/blog/", visiveis.map(mudou).sort().pop()], ["/sobre/"], ["/contato/"], ["/privacidade/"], ["/entregas/"], ...visiveis.map(a => [`/blog/${a.slug}/`, mudou(a)])];
+fs.writeFileSync(path.join(__dirname, "..", "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${BASE}${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
 console.log("ok", artigos.length, "artigos,", visiveis.length, "na lista");
