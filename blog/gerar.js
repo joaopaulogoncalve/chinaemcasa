@@ -165,12 +165,17 @@ ${a.secoes.map(s => `<h2 id="${ancora(s.h2)}">${esc(s.h2)}</h2>${s.img ? `<img c
 <nav class="indice"><b>Neste guia</b>${h2s.map(t => `<a href="#${ancora(t)}">${esc(semTags(t))}</a>`).join("")}</nav>
 
 </aside></div>
-<h2 class="tit-leia">Leia também</h2><div class="grade leia">${artigos.filter(x => x.slug !== a.slug).slice(0, 3).map(x => cardArtigo(x, "../../")).join("")}</div>
+<h2 class="tit-leia">Leia também</h2><div class="grade leia">${visiveis.filter(x => x.slug !== a.slug).slice(0, 3).map(x => cardArtigo(x, "../../")).join("")}</div>
 </main>
 ${np >= 3 ? `<a class="compra-fixa" href="#escolhas">🛒 Ver as escolhas <span>${np} produtos</span></a>` : ""}
 ${VIVO}
 ${rodape("../../")}`;
 }
+
+// 28/12 (João: "Natal sai"): de 26/12 a 31/10 os artigos de Natal somem do índice, do "Leia também" e do sitemap.
+// As páginas continuam no endereço delas (Pins antigos não quebram) e voltam pra lista em 01/11.
+const foraDeEpoca = HOJE.slice(5) >= "12-26" || HOJE.slice(5) < "11-01";
+const visiveis = artigos.filter(a => !(foraDeEpoca && /natal|amigo-secreto|black-friday/.test(a.slug)));
 
 for (const a of artigos) {
   const dir = path.join(__dirname, a.slug);
@@ -179,8 +184,8 @@ for (const a of artigos) {
 }
 
 // Índice do blog: busca + filtros por assunto + destaque + grade
-const [primeiro, ...outros] = artigos;
-const catsUsadas = [...new Set(artigos.map(catDe))];
+const [primeiro, ...outros] = visiveis;
+const catsUsadas = [...new Set(visiveis.map(catDe))];
 fs.writeFileSync(path.join(__dirname, "index.html"), `${cabeca("Blog China em Casa Achadinhos: volta às aulas, férias e guias de compra", "Guias de compra: material escolar, praia, casa e presentes baratos no Mercado Livre, com comparativos e dicas.", `${BASE}/blog/`)}
 ${topo("../")}
 <section class="hero-blog"><div class="wrap"><span class="chip">🎒 GUIAS DE COMPRA</span><h1>Volta às aulas e férias que cabem no bolso</h1><p>Listas e guias com o que vale a pena, o preço do dia e o link direto pro Mercado Livre.</p>
@@ -204,6 +209,6 @@ ${topo("../")}
 ${rodape("../")}`);
 
 // Sitemap
-const urls = [`${BASE}/`, `${BASE}/blog/`, `${BASE}/sobre/`, `${BASE}/contato/`, `${BASE}/privacidade/`, `${BASE}/entregas/`, ...artigos.map(a => `${BASE}/blog/${a.slug}/`)];
+const urls = [`${BASE}/`, `${BASE}/blog/`, `${BASE}/sobre/`, `${BASE}/contato/`, `${BASE}/privacidade/`, `${BASE}/entregas/`, ...visiveis.map(a => `${BASE}/blog/${a.slug}/`)];
 fs.writeFileSync(path.join(__dirname, "..", "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${HOJE}</lastmod></url>`).join("\n")}\n</urlset>\n`);
-console.log("ok", artigos.length, "artigos");
+console.log("ok", artigos.length, "artigos,", visiveis.length, "na lista");
