@@ -35,28 +35,28 @@ module.exports = [
     h2: "Mochila: acerte o tamanho",
     texto: ["Mochila grande demais pesa e desequilibra. Para os pequenos, ela deve ficar mais ou menos da largura das costas e não passar da cintura. A recomendação mais usada é carregar <strong>no máximo 10% do peso da criança</strong>."],
     produtos: [
-     p("Mochila de rodinhas unicórnio", "esc-unicornio.jpg", "Tamanho pequeno, para quem está começando na creche ou na escolinha. Tem rodinhas e também alça de costas.", "1ucB6KK", "M4SV", { pros: ["Rodinhas e alça de costas", "33 cm de altura, 10 litros"], contras: ["Pequena: não cabe caderno grande"] }),
-     p("Mochila de rodinhas gatinho holográfica", "esc-gatinho.jpg", "18 litros e 3 bolsos (um na frente e dois do lado). Mede 42 x 30 x 16 cm, boa para o Fundamental 1.", "1rr4ZyX", "F5DY", { pros: ["Mais espaço: 18 litros", "Nota 4,9 no anúncio"], contras: ["A mais cara da lista"] }),
-     p("Mochila preta com espaço para notebook", "esc-notebook.jpg", "20 litros, 6 compartimentos e bolso para garrafa. Serve para o Fundamental 2, o médio, a faculdade e o trabalho.", "1NTFwxn", "VCS3", { pros: ["Dura mais de um ano sem cansar do desenho", "4 cores"], contras: ["Sem rodinhas"] })
+     p("Mochila de rodinhas unicórnio", "esc-unicornio.jpg", "33 x 27 x 15 cm, 10 litros e 2 bolsos. Tem rodinhas e também alça de costas.", "1ucB6KK", "M4SV", { bom: "Creche e pré: troca de roupa, agenda, lanche e um caderno.", nao: "Quem já leva vários cadernos e livros: 10 litros enchem rápido." }),
+     p("Mochila de rodinhas gatinho holográfica", "esc-gatinho.jpg", "18 litros e 3 bolsos (um na frente e dois do lado). Mede 42 x 30 x 16 cm e tem lugar para o nome da criança. Nota 4,9 no anúncio em 28/12.", "1rr4ZyX", "F5DY", { bom: "Fundamental 1, com cadernos grandes e livros.", nao: "Criança bem pequena, porque tem 42 cm de altura e pesa 1 kg vazia. Também não é à prova d’água. Em 28/12 era a mais cara da lista." }),
+     p("Mochila preta com espaço para notebook", "esc-notebook.jpg", "20 litros, 6 compartimentos, bolso para garrafa e 800 g de peso. Lisa, em 4 cores.", "1NTFwxn", "VCS3", { bom: "Fundamental 2, médio, faculdade e trabalho.", nao: "Quem quer rodinhas. O anúncio também não diz o tamanho máximo do notebook: pergunte ao vendedor antes." })
     ]
    },
    {
     h2: "Lancheira e lanche",
     texto: ["Lancheira térmica ajuda a manter a temperatura, mas não é geladeira. Em dia quente, coloque um <strong>gelinho reutilizável</strong> junto de iogurte, queijo ou fruta cortada."],
     produtos: [
-     p("Lancheira térmica de tubarão", "esc-tubarao.jpg", "6 litros, forro térmico e alça de ombro.", "1iVn7fQ", "E2HW"),
-     p("Lancheira térmica gatinha rosa", "esc-gatinha.jpg", "5 litros, forro térmico e alça de ombro.", "2RGccWc", "VRX6"),
-     p("Marmita Patrulha Canina com divisória", "esc-marmita.jpg", "Pote com divisória, para a fruta não molhar o pão, e tampa com trava. O anúncio diz que vai ao micro-ondas.", "1VNV2XU", "0AT0"),
-     p("Garrafa térmica infantil Buba 400 ml", "esc-garrafa.jpg", "Inox com parede dupla e canudo de silicone. Boa para água fresca na sala.", "1qSgo9L", "UZ7V")
+     p("Lancheira térmica de tubarão", "esc-tubarao.jpg", "6 litros, forro térmico e alça de ombro. Mede 20 x 19 x 11 cm e já vem com um pote.", "1iVn7fQ", "E2HW", { bom: "Lanche de um período: fruta, sanduíche e garrafinha.", nao: "Pote largo deitado: são só 11 cm de largura. A marmita da Patrulha Canina, aqui embaixo, pelas medidas só entra de lado." }),
+     p("Lancheira térmica gatinha rosa", "esc-gatinha.jpg", "5 litros, forro térmico, alça de ombro ajustável e elástico para prender a garrafa. Já vem com um pote.", "2RGccWc", "VRX6", { bom: "Quem quer a garrafinha presa e em pé.", nao: "Lavar na máquina ou de molho: o anúncio manda limpar com pano úmido e secar à sombra." }),
+     p("Marmita Patrulha Canina com divisória", "esc-marmita.jpg", "630 ml, divisória que sai e tampa com trava. O anúncio diz que vai ao micro-ondas e à lava-louças e que é livre de BPA.", "1VNV2XU", "0AT0", { bom: "Fruta de um lado e pão do outro, sem molhar.", nao: "Suco e iogurte líquido. O texto do anúncio diz que veda, mas a ficha diz que não é hermética: na dúvida, só coisa seca." }),
+     p("Garrafa térmica infantil Buba 400 ml", "esc-garrafa.jpg", "Inox com parede dupla e canudo de silicone. O anúncio diz que não vaza e que é livre de BPA.", "1qSgo9L", "UZ7V", { bom: "Água fresca na sala, para criança a partir de 3 anos.", nao: "Lava-louças: segundo a ficha, tem que lavar à mão. E 400 ml é pouco para o dia inteiro sem encher de novo." })
     ]
    },
    {
     h2: "Estojo e mesa de estudo",
     texto: ["Estojo com elástico e divisória evita lápis solto no fundo da mochila. Em casa, um porta-lápis na mesa resolve o “cadê a borracha?”."],
     produtos: [
-     p("Estojo box para até 100 lápis e canetas", "esc-estojo100.jpg", "24 elásticos, divisórias, zíper e alça. No dia 28/12 era o 1º mais vendido em Estojos no Mercado Livre.", "1kadhie", "L7X5", { selo: "Mais vendido", pros: ["Nota 4,9 com mais de 24 mil avaliações"], contras: ["Os lápis não vêm junto"] }),
-     p("Estojo grande com 72 elásticos", "esc-estojo72.jpg", "Para quem tem muito lápis de cor. Mede 22 x 15,5 x 7,5 cm e tem alça. Os lápis não vêm junto.", "14sz1v7", "D09D"),
-     p("Organizador de mesa em metal", "esc-organizador.jpg", "Espaço para lápis, clipes e bloquinho. Deixa o cantinho de estudo arrumado.", "2238xvr", "RP3Z")
+     p("Estojo box para até 100 lápis e canetas", "esc-estojo100.jpg", "24 elásticos, 6 divisórias, zíper e alça. Mede 21 x 16 x 8 cm. Em 28/12 era o 1º mais vendido em Estojos no Mercado Livre, com nota 4,9 e mais de 24 mil avaliações.", "1kadhie", "L7X5", { selo: "Mais vendido", bom: "Quem leva lápis de cor, canetinha, cola e tesoura num lugar só.", nao: "Mochila pequena, porque ele é grosso. Os lápis não vêm junto." }),
+     p("Estojo grande com 72 elásticos", "esc-estojo72.jpg", "72 elásticos em 5 níveis e alça. Mede 22 x 15,5 x 7,5 cm.", "14sz1v7", "D09D", { bom: "Quem desenha e quer cada lápis de cor no seu lugar.", nao: "Quem leva só o básico: vai sobrar elástico vazio. Os lápis não vêm junto." }),
+     p("Organizador de mesa em metal", "esc-organizador.jpg", "Metal telado preto, 21 x 10 x 10 cm, com 4 divisões.", "2238xvr", "RP3Z", { bom: "Lápis, clipes e bloquinho sempre à mão na mesa de casa.", nao: "Guardar papel ou caderno. Não tem gaveta nem apoio para celular." })
     ]
    },
    {
@@ -120,22 +120,22 @@ module.exports = [
    {
     h2: "Para ficar na areia sem passar aperto",
     produtos: [
-     p("Cooler Termolar 20 litros", "fer-cooler.jpg", "Segundo o anúncio, cabem 26 latas de 350 ml ou 4 garrafas de 1,5 litro. A tampa tem porta-copos.", "2JLPjL1", "GSLL", { pros: ["Marca conhecida", "Serve também para churrasco e viagem de carro"], contras: ["Cheio, fica pesado: leve em dois"] }),
-     p("Cadeira de praia Mor dobrável", "fer-cadeira.jpg", "Estrutura de aço, apoio de braço e limite de 110 kg. Dobra e ocupa pouco espaço no porta-malas.", "2nbmGE9", "V9ZS", { pros: ["Nota 4,9 no anúncio", "Dobra fácil"], contras: ["É de aço: enxágue com água doce depois da praia"] })
+     p("Cooler Termolar 20 litros", "fer-cooler.jpg", "Segundo o anúncio, cabem 26 latas de 350 ml ou 4 garrafas de 1,5 litro. A tampa tem porta-copos.", "2JLPjL1", "GSLL", { bom: "Um dia de praia ou churrasco em família.", nao: "Ir longe a pé, sozinho: só a bebida das 26 latas pesa uns 9 kg, sem o gelo, e ele não tem rodinhas. Atenção: a ficha diz 32 litros em um ponto, mas o nome e a descrição dizem 20." }),
+     p("Cadeira de praia Mor dobrável", "fer-cadeira.jpg", "Estrutura de aço, apoio de braço e limite de 110 kg. Pesa 2 kg e dobra. Nota 4,9 no anúncio em 28/12.", "2nbmGE9", "V9ZS", { bom: "Sentar na areia, na varanda ou no churrasco.", nao: "Deitar ou reclinar: ela tem uma posição só. E, por ser de aço, enxágue com água doce depois da praia." })
     ]
    },
    {
     h2: "Para arrumar a mala",
     texto: ["O truque é separar por tipo: um saquinho para roupa íntima, outro para roupa de banho e outro para a roupa suja da volta."],
     produtos: [
-     p("Organizador de mala com 7 peças", "fer-mala7.jpg", "Sete saquinhos de tamanhos diferentes, em nylon, com tela para ver o que tem dentro.", "1ta6bq5", "VZCH")
+     p("Organizador de mala com 7 peças", "fer-mala7.jpg", "Sete saquinhos de tamanhos diferentes, com tela para ver o que tem dentro. O maior tem 40 x 26 cm e o kit pesa perto de 280 g.", "1ta6bq5", "VZCH", { bom: "Separar a roupa de cada pessoa em uma mala só.", nao: "Quem quer diminuir o volume da roupa: ele organiza, mas o anúncio não promete comprimir." })
     ]
    },
    {
     h2: "Se a praia vai ser no quintal",
     texto: ["Nem todo mundo viaja, e tudo bem. Uma piscina pequena resolve a tarde de calor. <strong>Esvazie sempre depois de usar</strong>: evita acidente e mosquito da dengue."],
     produtos: [
-     p("Piscina inflável Mor 450 litros", "fer-piscina.jpg", "30 cm de altura. O fabricante indica para crianças de 2 a 4 anos, sempre com um adulto do lado.", "1RXJWPp", "9PCF")
+     p("Piscina inflável Mor 450 litros", "fer-piscina.jpg", "Redonda, com 1,52 m de largura e 30 cm de altura. Tem válvula para esvaziar e vem com adesivo de reparo. O fabricante indica para crianças de 2 a 4 anos, sempre com um adulto do lado.", "1RXJWPp", "9PCF", { bom: "Até 2 crianças pequenas, no quintal.", nao: "Adulto e criança maior, porque é rasa. Nem sacada: cheia, só a água pesa 450 kg." })
     ]
    },
    {

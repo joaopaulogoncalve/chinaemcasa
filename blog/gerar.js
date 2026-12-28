@@ -112,6 +112,7 @@ function card(p) {
   <h3>${esc(p.nome)}</h3>
   <p>${p.texto}</p>
   ${p.pros ? `<ul class="pros">${p.pros.map(x => `<li class="sim">${x}</li>`).join("")}${(p.contras || []).map(x => `<li class="nao">${x}</li>`).join("")}</ul>` : ""}
+  ${p.bom ? `<dl class="serve"><div class="s-sim"><dt>Bom para</dt><dd>${p.bom}</dd></div><div class="s-nao"><dt>Não serve para</dt><dd>${p.nao}</dd></div></dl>` : ""}
   <div class="preco" hidden></div>
   <p class="aviso-off" hidden>⚠️ Pode estar esgotado agora: confira no link.</p>
   <div class="acoes">${links.map((l, i) => `<a class="btn-ml${i ? " sec" : ""}" href="${l.u}" target="_blank" rel="sponsored nofollow noopener">${esc(l.r)} <span>→</span></a>`).join("")}
@@ -130,7 +131,7 @@ function vitrineLoja(a) {
   <b class="item-nome">${esc(p.nome)}</b>
   <div class="preco" hidden></div>
   <a class="btn-ml" href="${p.link}" target="_blank" rel="sponsored nofollow noopener">Ver oferta <span>→</span></a>
-  <a class="item-mais" href="#p-${p.n}">Por que escolhemos ↓</a></div>`).join("")}</div>
+  <a class="item-mais" href="#p-${p.n}">${p.bom ? "Serve para você?" : "Por que escolhemos"} ↓</a></div>`).join("")}</div>
   <p class="publi"><b>#publi</b> Links de afiliado do Mercado Livre: se você comprar, ganhamos uma pequena comissão, sem custo extra pra você. Preço e prazo mudam: confira no anúncio.</p>
   </section>`;
 }
@@ -171,7 +172,8 @@ ${a.faixa && a.faixa.conta ? `<i class="conta faixa-conta" data-datas="${esc(JSO
 <main class="wrap">
 ${np >= 2 ? vitrineLoja(a) : `<div class="capa-wrap"><img class="capa" src="${im(a.capa, "../../")}" alt="" width="1100" height="500"></div>`}
 <div class="corpo"><article>
-<h2 class="tit-guia">📖 ${np ? "O guia: por que escolhemos cada um" : "O guia"}</h2>
+<h2 class="tit-guia">📖 ${np ? "O guia: por que escolhemos cada um" : "O guia"}</h2>${produtosDe(a).some(p => p.bom) ? `
+<p class="como-vimos"><b>Como a gente avalia:</b> lemos a ficha, as medidas e as notas de cada anúncio. Não testamos os produtos em casa. Quando o anúncio se contradiz, a gente avisa.</p>` : ""}
 ${a.intro.map(p => `<p>${p}</p>`).join("\n")}
 <div class="resumo"><strong>⚡ Resumo rápido</strong>${a.resumo.map(r => `<span>${r}</span>`).join("")}</div>
 ${a.tabela ? `<h2 id="${ancora(a.tabela.titulo)}">${esc(a.tabela.titulo)}</h2><div class="tabela"><table><tr>${a.tabela.cab.map(c => `<th>${esc(c)}</th>`).join("")}</tr>${a.tabela.linhas.map(l => `<tr>${l.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>` : ""}
