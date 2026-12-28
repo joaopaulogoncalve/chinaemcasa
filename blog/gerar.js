@@ -10,8 +10,11 @@ const fs = require("fs"), path = require("path");
 const BASE = "https://chinaemcasa.com.br";
 // 15/11: artigo com `publicar: "AAAA-MM-DD"` só entra no dia (horário de Brasília). O GitHub Actions roda isto todo dia às 6h.
 const HOJE = process.env.HOJE || new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
-const artigos = require("./artigos-escola.js").concat(require("./artigos-janeiro.js"), require("./artigos-dezembro.js"),require("./artigos-agendados.js"), require("./artigos.js")).filter(a => !a.publicar || a.publicar <= HOJE)
-  .filter((a, i, todos) => todos.findIndex(x => x.slug === a.slug) === i);
+const artigos = require("./artigos-escola.js").concat(require("./artigos-escola2.js"), require("./artigos-datas.js"), require("./artigos-janeiro.js"), require("./artigos-dezembro.js"),require("./artigos-agendados.js"), require("./artigos.js")).filter(a => !a.publicar || a.publicar <= HOJE)
+  .filter((a, i, todos) => todos.findIndex(x => x.slug === a.slug) === i)
+  .sort((a, b) => (b.publicar || "").localeCompare(a.publicar || "")); // 28/12: o mais novo sempre em cima
+// 28/12: topo e título do blog falam de escola/férias só até o fim de fevereiro; depois ficam neutros (o ano todo)
+const ESCOLA = HOJE < "2027-03-01" || HOJE.slice(5) >= "12-26";
 // foto pode ser do site (img/) ou link completo (fotos do admin no B2)
 const im = (f, raiz) => /^https?:/.test(f || "") ? f : raiz + "img/" + f;
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -39,10 +42,10 @@ const cabeca = (titulo, descricao, canonico, extra = "") => `<!doctype html>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>${css}</style>${extra}
 </head><body>`;
-const topo = raiz => `<div class="faixa-top">🎒 <b>Volta às aulas e férias</b>: achadinhos escolhidos a dedo · <b>#publi</b> links de afiliado do Mercado Livre</div>
+const topo = raiz => `<div class="faixa-top">${ESCOLA ? "🎒 <b>Volta às aulas e férias</b>: achadinhos escolhidos a dedo" : "🎁 <b>Achadinhos</b> escolhidos a dedo"} · <b>#publi</b> links de afiliado do Mercado Livre</div>
 <header class="topo"><div class="wrap">
-<a class="marca" href="${raiz}"><img src="${raiz}icone.jpg" alt="China em Casa" width="46" height="46"><span><b>China em Casa</b><small>volta às aulas e férias</small></span></a>
-<nav><a href="${raiz}">Ofertas</a><a href="${raiz}blog/" class="ativo">Blog</a><a href="${raiz}blog/lista-de-material-escolar-barata/">Volta às aulas</a></nav>
+<a class="marca" href="${raiz}"><img src="${raiz}icone.jpg" alt="China em Casa" width="46" height="46"><span><b>China em Casa</b><small>${ESCOLA ? "volta às aulas e férias" : "guias e achadinhos"}</small></span></a>
+<nav><a href="${raiz}">Ofertas</a><a href="${raiz}blog/" class="ativo">Blog</a>${ESCOLA ? `<a href="${raiz}blog/lista-de-material-escolar-barata/">Volta às aulas</a>` : ""}</nav>
 </div></header>`;
 // mini contador da faixa do artigo ("faltam 8 dias pro 11.11"); some sozinho depois da última data
 const CONTA = `<script>document.querySelectorAll(".conta").forEach(e=>{const h=new Date();h.setHours(0,0,0,0);const d=JSON.parse(e.dataset.datas).map(([n,dt])=>[n,Math.round((new Date(dt+"T00:00:00")-h)/864e5)]).find(([,x])=>x>=0);e.textContent=d?(d[1]===0?"⏰ É HOJE: "+d[0]+"!":"⏳ Faltam "+d[1]+(d[1]===1?" dia":" dias")+" pro "+d[0]):"";if(!d)e.remove();});</script>`;
@@ -151,7 +154,7 @@ ${a.faixa && a.faixa.conta ? `<i class="conta faixa-conta" data-datas="${esc(JSO
 <main class="wrap">
 ${np >= 2 ? vitrineLoja(a) : `<div class="capa-wrap"><img class="capa" src="${im(a.capa, "../../")}" alt="" width="1100" height="500"></div>`}
 <div class="corpo"><article>
-<h2 class="tit-guia">📖 O guia: por que escolhemos cada um</h2>
+<h2 class="tit-guia">📖 ${np ? "O guia: por que escolhemos cada um" : "O guia"}</h2>
 ${a.intro.map(p => `<p>${p}</p>`).join("\n")}
 <div class="resumo"><strong>⚡ Resumo rápido</strong>${a.resumo.map(r => `<span>${r}</span>`).join("")}</div>
 ${a.tabela ? `<h2 id="${ancora(a.tabela.titulo)}">${esc(a.tabela.titulo)}</h2><div class="tabela"><table><tr>${a.tabela.cab.map(c => `<th>${esc(c)}</th>`).join("")}</tr>${a.tabela.linhas.map(l => `<tr>${l.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>` : ""}
@@ -186,9 +189,9 @@ for (const a of artigos) {
 // Índice do blog: busca + filtros por assunto + destaque + grade
 const [primeiro, ...outros] = visiveis;
 const catsUsadas = [...new Set(visiveis.map(catDe))];
-fs.writeFileSync(path.join(__dirname, "index.html"), `${cabeca("Blog China em Casa Achadinhos: volta às aulas, férias e guias de compra", "Guias de compra: material escolar, praia, casa e presentes baratos no Mercado Livre, com comparativos e dicas.", `${BASE}/blog/`)}
+fs.writeFileSync(path.join(__dirname, "index.html"), `${cabeca("Blog China em Casa Achadinhos: guias de compra, presentes e datas do ano", "Guias de compra: material escolar, praia, casa e presentes baratos no Mercado Livre, com comparativos e dicas.", `${BASE}/blog/`)}
 ${topo("../")}
-<section class="hero-blog"><div class="wrap"><span class="chip">🎒 GUIAS DE COMPRA</span><h1>Volta às aulas e férias que cabem no bolso</h1><p>Listas e guias com o que vale a pena, o preço do dia e o link direto pro Mercado Livre.</p>
+<section class="hero-blog"><div class="wrap"><span class="chip">🎒 GUIAS DE COMPRA</span><h1>${ESCOLA ? "Volta às aulas e férias que cabem no bolso" : "Guias pra comprar bem e gastar menos"}</h1><p>Listas e guias com o que vale a pena, o preço do dia e o link direto pro Mercado Livre.</p>
 <input id="q" class="busca-blog" type="search" placeholder="Procurar: mochila, praia, fone…" aria-label="Procurar no blog">
 <div class="filtros"><button class="on" data-f="">Todos</button>${catsUsadas.map(c => `<button data-f="${c}">${CATS[c]}</button>`).join("")}</div></div></section>
 <main class="wrap">
