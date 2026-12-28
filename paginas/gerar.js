@@ -5,7 +5,7 @@ const BASE = "https://chinaemcasa.com.br";
 
 const paginas = [
   {
-    slug: "sobre", titulo: "Sobre o China em Casa", desc: "Quem somos: achadinhos de Natal, casa e presentes escolhidos a dedo no Mercado Livre.",
+    slug: "sobre", titulo: "Sobre o China em Casa", desc: "Quem somos: achadinhos de volta às aulas, férias, casa e presentes escolhidos a dedo no Mercado Livre.",
     corpo: `
 <h1>Sobre o China em Casa</h1>
 <p class="lead">A gente garimpa achadinhos bons e baratos pra casa, pro Natal e pra presentear — e mostra tudo num lugar só, sem enrolação.</p>

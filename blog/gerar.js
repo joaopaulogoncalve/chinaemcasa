@@ -10,7 +10,7 @@ const fs = require("fs"), path = require("path");
 const BASE = "https://chinaemcasa.com.br";
 // 15/11: artigo com `publicar: "AAAA-MM-DD"` só entra no dia (horário de Brasília). O GitHub Actions roda isto todo dia às 6h.
 const HOJE = process.env.HOJE || new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
-const artigos = require("./artigos-janeiro.js").concat(require("./artigos-dezembro.js"),require("./artigos-agendados.js"), require("./artigos.js")).filter(a => !a.publicar || a.publicar <= HOJE)
+const artigos = require("./artigos-escola.js").concat(require("./artigos-janeiro.js"), require("./artigos-dezembro.js"),require("./artigos-agendados.js"), require("./artigos.js")).filter(a => !a.publicar || a.publicar <= HOJE)
   .filter((a, i, todos) => todos.findIndex(x => x.slug === a.slug) === i);
 // foto pode ser do site (img/) ou link completo (fotos do admin no B2)
 const im = (f, raiz) => /^https?:/.test(f || "") ? f : raiz + "img/" + f;
@@ -20,7 +20,7 @@ const ancora = s => semTags(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g
 const meli = l => (String(l || "").match(/meli\.la\/([A-Za-z0-9]+)/) || [])[1] || "";
 const css = fs.readFileSync(path.join(__dirname, "estilo.css"), "utf8") + fs.readFileSync(path.join(__dirname, "estilo-v2.css"), "utf8") + fs.readFileSync(path.join(__dirname, "estilo-v3.css"), "utf8");
 
-const CATS = { presentes: "🎁 Presentes", criancas: "🧸 Crianças", decoracao: "🎄 Decoração", ofertas: "🏷️ Ofertas e cupons", dicas: "💡 Dicas" };
+const CATS = { escola: "🎒 Volta às aulas", ferias: "🏖️ Férias", presentes: "🎁 Presentes", criancas: "🧸 Crianças", decoracao: "🎄 Decoração", ofertas: "🏷️ Ofertas e cupons", dicas: "💡 Dicas" };
 const catDe = a => a.cat || (/black|cupom|11-11/.test(a.slug) ? "ofertas" : /crianca|menino|menina/.test(a.slug) ? "criancas" : /arvore|decora|enfeite|luz/.test(a.slug) ? "decoracao" : /codigo|como-/.test(a.slug) ? "dicas" : "presentes");
 const produtosDe = a => (a.secoes || []).flatMap(s => s.produtos || []);
 const minutos = a => Math.max(2, Math.round(JSON.stringify(a).split(/\s+/).length / 200));
@@ -39,15 +39,15 @@ const cabeca = (titulo, descricao, canonico, extra = "") => `<!doctype html>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>${css}</style>${extra}
 </head><body>`;
-const topo = raiz => `<div class="faixa-top">🎁 <b>Achadinhos de Natal</b> escolhidos a dedo · <b>#publi</b> links de afiliado do Mercado Livre</div>
+const topo = raiz => `<div class="faixa-top">🎒 <b>Volta às aulas e férias</b>: achadinhos escolhidos a dedo · <b>#publi</b> links de afiliado do Mercado Livre</div>
 <header class="topo"><div class="wrap">
-<a class="marca" href="${raiz}"><img src="${raiz}icone.jpg" alt="China em Casa" width="46" height="46"><span><b>China em Casa</b><small>achadinhos de Natal</small></span></a>
-<nav><a href="${raiz}">Ofertas</a><a href="${raiz}blog/" class="ativo">Blog</a><a href="${raiz}blog/black-friday-presentes-de-natal/">Black Friday</a></nav>
+<a class="marca" href="${raiz}"><img src="${raiz}icone.jpg" alt="China em Casa" width="46" height="46"><span><b>China em Casa</b><small>volta às aulas e férias</small></span></a>
+<nav><a href="${raiz}">Ofertas</a><a href="${raiz}blog/" class="ativo">Blog</a><a href="${raiz}blog/lista-de-material-escolar-barata/">Volta às aulas</a></nav>
 </div></header>`;
 // mini contador da faixa do artigo ("faltam 8 dias pro 11.11"); some sozinho depois da última data
 const CONTA = `<script>document.querySelectorAll(".conta").forEach(e=>{const h=new Date();h.setHours(0,0,0,0);const d=JSON.parse(e.dataset.datas).map(([n,dt])=>[n,Math.round((new Date(dt+"T00:00:00")-h)/864e5)]).find(([,x])=>x>=0);e.textContent=d?(d[1]===0?"⏰ É HOJE: "+d[0]+"!":"⏳ Faltam "+d[1]+(d[1]===1?" dia":" dias")+" pro "+d[0]):"";if(!d)e.remove();});</script>`;
 const rodape = raiz => `<footer><div class="wrap">
-<div class="rod-marca"><img src="${raiz}logo-horizontal.jpg" alt="China em Casa · achadinhos de Natal" loading="lazy"><p>A gente garimpa os mais vendidos e bem avaliados do Mercado Livre e mostra só o que vale a pena. Você compra direto no Mercado Livre, com entrega, garantia e devolução da própria loja.</p><p class="pq">#publi: os botões são links de afiliado. Se você comprar por eles, ganhamos uma pequena comissão, sem custo extra pra você.</p></div>
+<div class="rod-marca"><img src="${raiz}icone-512.jpg" alt="China em Casa" width="72" height="72" style="width:72px;height:72px" loading="lazy"><p>A gente garimpa os mais vendidos e bem avaliados do Mercado Livre e mostra só o que vale a pena. Você compra direto no Mercado Livre, com entrega, garantia e devolução da própria loja.</p><p class="pq">#publi: os botões são links de afiliado. Se você comprar por eles, ganhamos uma pequena comissão, sem custo extra pra você.</p></div>
 <nav><b>Navegar</b><a href="${raiz}">Ofertas</a><a href="${raiz}blog/">Blog</a><a href="${raiz}sobre/">Sobre</a><a href="${raiz}contato/">Contato</a><a href="${raiz}privacidade/">Privacidade</a></nav>
 <nav><b>Siga</b><a href="https://www.youtube.com/@ChinaemCasa" target="_blank" rel="noopener">YouTube</a><a href="https://www.instagram.com/chin_aemcasa/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@china.em.casa" target="_blank" rel="noopener">TikTok</a><a href="https://br.pinterest.com/chinaemcasa" target="_blank" rel="noopener">Pinterest</a></nav>
 </div></footer>${CONTA}</body></html>`;
@@ -68,6 +68,12 @@ const VIVO = `<script>
   document.addEventListener("click",function(e){
     var b=e.target.closest(".cod"); if(!b) return;
     var t=b.querySelector("code").textContent; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.classList.add("ok");setTimeout(function(){b.classList.remove("ok")},1500)}).catch(function(){});
+  });
+  /* 28/12: conta o clique nos links do Mercado Livre (antes o blog não contava). Sem dado pessoal. */
+  document.addEventListener("click",function(e){
+    var a=e.target.closest('a[href*="meli.la/"]'); if(!a||!navigator.sendBeacon) return;
+    var de="blog"; try{de=sessionStorage.origem||"blog"}catch(x){}
+    navigator.sendBeacon("https://china-em-casa.paulojao151.workers.dev/api/clique",JSON.stringify({p:"blog-"+a.href.split("/").pop(),de:de}));
   });
   var barra=document.querySelector(".leitura"); if(barra) addEventListener("scroll",function(){var h=document.documentElement;barra.style.width=Math.min(100,100*h.scrollTop/(h.scrollHeight-h.clientHeight))+"%"},{passive:true});
   var fixa=document.querySelector(".compra-fixa"), alvo=document.getElementById("escolhas");
@@ -175,10 +181,10 @@ for (const a of artigos) {
 // Índice do blog: busca + filtros por assunto + destaque + grade
 const [primeiro, ...outros] = artigos;
 const catsUsadas = [...new Set(artigos.map(catDe))];
-fs.writeFileSync(path.join(__dirname, "index.html"), `${cabeca("Blog China em Casa Achadinhos: ideias de Natal, presentes e decoração", "Guias de compra de Natal: árvore, decoração e presentes baratos no Mercado Livre, com comparativos e dicas.", `${BASE}/blog/`)}
+fs.writeFileSync(path.join(__dirname, "index.html"), `${cabeca("Blog China em Casa Achadinhos: volta às aulas, férias e guias de compra", "Guias de compra: material escolar, praia, casa e presentes baratos no Mercado Livre, com comparativos e dicas.", `${BASE}/blog/`)}
 ${topo("../")}
-<section class="hero-blog"><div class="wrap"><span class="chip">🎄 GUIAS DE NATAL 2026</span><h1>Ideias de Natal que cabem no bolso</h1><p>Listas de presentes e decoração com o que vale a pena, o preço do dia e o link direto pro Mercado Livre.</p>
-<input id="q" class="busca-blog" type="search" placeholder="Procurar: amigo secreto, árvore, pai…" aria-label="Procurar no blog">
+<section class="hero-blog"><div class="wrap"><span class="chip">🎒 GUIAS DE COMPRA</span><h1>Volta às aulas e férias que cabem no bolso</h1><p>Listas e guias com o que vale a pena, o preço do dia e o link direto pro Mercado Livre.</p>
+<input id="q" class="busca-blog" type="search" placeholder="Procurar: mochila, praia, fone…" aria-label="Procurar no blog">
 <div class="filtros"><button class="on" data-f="">Todos</button>${catsUsadas.map(c => `<button data-f="${c}">${CATS[c]}</button>`).join("")}</div></div></section>
 <main class="wrap">
 <a class="destaque" href="${primeiro.slug}/" data-cat="${catDe(primeiro)}" data-txt="${esc((primeiro.h1 || primeiro.titulo) + " " + primeiro.descricao).toLowerCase()}"><div class="d-img"><img src="${im(primeiro.capa, "../")}" alt=""><span class="cat">${CATS[catDe(primeiro)]}</span></div><div class="d-txt"><span class="tag">✨ Novo</span><h2>${esc(primeiro.h1 || primeiro.titulo)}</h2><p>${esc(primeiro.descricao)}</p><span class="info">${produtosDe(primeiro).length ? `🛍️ ${produtosDe(primeiro).length} produtos · ` : ""}⏱️ ${minutos(primeiro)} min</span><span class="ler">Ler o guia →</span></div></a>
