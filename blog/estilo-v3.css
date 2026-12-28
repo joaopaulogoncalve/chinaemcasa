@@ -43,3 +43,6 @@
 
 /* 28/12: capa inteira no celular (antes esticava) */
 .capa-wrap .capa{height:auto;aspect-ratio:1100/620;object-fit:cover}
+
+/* 28/12: tabela cabe no celular (quebra a linha) */
+@media(max-width:640px){.tabela table{min-width:0;width:100%}.tabela td,.tabela th{white-space:normal;padding:10px}}
