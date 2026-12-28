@@ -172,9 +172,9 @@ ${VIVO}
 ${rodape("../../")}`;
 }
 
-// 28/12 (João: "Natal sai"): de 26/12 a 31/10 os artigos de Natal somem do índice, do "Leia também" e do sitemap.
-// As páginas continuam no endereço delas (Pins antigos não quebram) e voltam pra lista em 01/11.
-const foraDeEpoca = HOJE.slice(5) >= "12-26" || HOJE.slice(5) < "11-01";
+// 28/12: João pediu pra tirar os de Natal da lista e depois pediu pra deixar todos. Pra esconder fora de época, trocar ESCONDER_NATAL pra true.
+const ESCONDER_NATAL = false;
+const foraDeEpoca = ESCONDER_NATAL && (HOJE.slice(5) >= "12-26" || HOJE.slice(5) < "11-01");
 const visiveis = artigos.filter(a => !(foraDeEpoca && /natal|amigo-secreto|black-friday/.test(a.slug)));
 
 for (const a of artigos) {
